@@ -5,11 +5,11 @@ window.addEventListener('load', () => {
     // Massive pink and gold confetti burst
     const duration = 5 * 1000; // 5 seconds
     const animationEnd = Date.now() + duration;
-    const defaults = { 
-        startVelocity: 30, 
-        spread: 360, 
-        ticks: 60, 
-        zIndex: 9999 
+    const defaults = {
+        startVelocity: 30,
+        spread: 360,
+        ticks: 60,
+        zIndex: 9999
     };
 
     function randomInRange(min, max) {
@@ -17,7 +17,7 @@ window.addEventListener('load', () => {
     }
 
     // Create confetti burst interval
-    const interval = setInterval(function() {
+    const interval = setInterval(function () {
         const timeLeft = animationEnd - Date.now();
 
         if (timeLeft <= 0) {
@@ -25,7 +25,7 @@ window.addEventListener('load', () => {
         }
 
         const particleCount = 50 * (timeLeft / duration);
-        
+
         // Pink and gold confetti from left side
         confetti({
             ...defaults,
@@ -33,7 +33,7 @@ window.addEventListener('load', () => {
             origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
             colors: ['#FFB6C1', '#FF69B4', '#880E4F', '#FFD700', '#FFC0CB']
         });
-        
+
         // Pink and gold confetti from right side
         confetti({
             ...defaults,
@@ -54,18 +54,18 @@ function createFallingPetals() {
     for (let i = 0; i < petalCount; i++) {
         const petal = document.createElement('div');
         petal.classList.add('petal');
-        
+
         // Random positioning and animation duration
         petal.style.left = Math.random() * 100 + '%';
         petal.style.animationDuration = (Math.random() * 10 + 10) + 's'; // 10-20 seconds
         petal.style.animationDelay = Math.random() * 5 + 's';
         petal.style.width = (Math.random() * 8 + 6) + 'px';
         petal.style.height = petal.style.width;
-        
+
         // Random pink shades
         const pinkShades = ['#FFB6C1', '#FF69B4', '#FFC0CB', '#FFE4E1'];
         petal.style.background = pinkShades[Math.floor(Math.random() * pinkShades.length)];
-        
+
         petalsContainer.appendChild(petal);
     }
 }
@@ -98,50 +98,38 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ========================================
-// MUSIC PLAYER FUNCTIONALITY
+// BACKGROUND MUSIC AUTOPLAY
 // ========================================
 const audio = document.getElementById('background-music');
-const playBtn = document.getElementById('play-btn');
-const playIcon = playBtn.querySelector('.play-icon');
-const pauseIcon = playBtn.querySelector('.pause-icon');
-const volumeSlider = document.getElementById('volume-slider');
-const minimizeBtn = document.getElementById('minimize-btn');
-const playerControls = document.getElementById('player-controls');
 
-// Set initial volume
-audio.volume = volumeSlider.value / 100;
+// Auto-play background music on first user interaction
+if (audio) {
+    audio.volume = 0.5; // Set default volume to 50%
 
-// Play/Pause functionality
-playBtn.addEventListener('click', () => {
-    if (audio.paused) {
-        audio.play();
-        playIcon.style.display = 'none';
-        pauseIcon.style.display = 'block';
-    } else {
-        audio.pause();
-        playIcon.style.display = 'block';
-        pauseIcon.style.display = 'none';
-    }
-});
+    // Try autoplay first
+    audio.play().catch(() => {
+        // If autoplay fails, play on first user interaction (click or touch)
+        const playOnInteraction = () => {
+            audio.play().then(() => {
+                console.log('Background music started!');
+            }).catch(error => {
+                console.log('Failed to play audio:', error);
+            });
 
-// Volume control
-volumeSlider.addEventListener('input', (e) => {
-    audio.volume = e.target.value / 100;
-});
+            // Remove listeners after first interaction
+            document.removeEventListener('click', playOnInteraction);
+            document.removeEventListener('touchstart', playOnInteraction);
+            document.removeEventListener('keydown', playOnInteraction);
+        };
 
-// Minimize/Maximize player
-let isMinimized = false;
-minimizeBtn.addEventListener('click', () => {
-    isMinimized = !isMinimized;
-    
-    if (isMinimized) {
-        playerControls.classList.add('minimized');
-        minimizeBtn.textContent = '+';
-    } else {
-        playerControls.classList.remove('minimized');
-        minimizeBtn.textContent = '−';
-    }
-});
+        // Listen for any user interaction
+        document.addEventListener('click', playOnInteraction);
+        document.addEventListener('touchstart', playOnInteraction);
+        document.addEventListener('keydown', playOnInteraction);
+
+        console.log('Click anywhere to start the music!');
+    });
+}
 
 // ========================================
 // SMOOTH SCROLL FOR ANCHOR LINKS
@@ -167,7 +155,7 @@ window.addEventListener('scroll', () => {
     const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
     const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
     const scrollPercent = (scrollTop / docHeight) * 100;
-    
+
     // Optional: Add dynamic effects based on scroll position
     // Example: Change hero section opacity
     const hero = document.querySelector('.hero');
@@ -175,7 +163,7 @@ window.addEventListener('scroll', () => {
         const opacity = 1 - (scrollTop / window.innerHeight);
         hero.style.opacity = Math.max(opacity, 0);
     }
-    
+
     lastScrollTop = scrollTop;
 });
 
@@ -189,7 +177,7 @@ photoCards.forEach(card => {
         const randomRotation = (Math.random() - 0.5) * 4; // -2 to 2 degrees
         card.style.transform = `rotate(${randomRotation}deg) scale(1.05)`;
     });
-    
+
     card.addEventListener('mouseleave', () => {
         card.style.transform = '';
     });
@@ -198,24 +186,22 @@ photoCards.forEach(card => {
 // ========================================
 // VIDEO PLAYER ENHANCEMENTS
 // ========================================
-const videos = document.querySelectorAll('video');
-videos.forEach(video => {
-    // Pause other videos when one starts playing
-    video.addEventListener('play', () => {
-        videos.forEach(otherVideo => {
-            if (otherVideo !== video) {
-                otherVideo.pause();
-            }
-        });
-        
-        // Pause background music when video plays
-        if (!audio.paused) {
-            audio.pause();
-            playIcon.style.display = 'block';
-            pauseIcon.style.display = 'none';
-        }
-    });
-});
+// const videos = document.querySelectorAll('video');
+// videos.forEach(video => {
+//     // Pause other videos when one starts playing
+//     video.addEventListener('play', () => {
+//         videos.forEach(otherVideo => {
+//             if (otherVideo !== video) {
+//                 otherVideo.pause();
+//             }
+//         });
+
+//         // Pause background music when video plays
+//         if (audio && !audio.paused) {
+//             audio.pause();
+//         }
+//     });
+// });
 
 // ========================================
 // RESPONSIVE MOBILE MENU (if needed)
