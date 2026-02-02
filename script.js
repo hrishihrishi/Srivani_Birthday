@@ -105,7 +105,7 @@ const audio = document.getElementById('background-music');
 // Auto-play background music on first user interaction
 if (audio) {
     audio.volume = 0.5; // Set default volume to 50%
-
+ 
     // Try autoplay first
     audio.play().catch(() => {
         // If autoplay fails, play on first user interaction (click or touch)
